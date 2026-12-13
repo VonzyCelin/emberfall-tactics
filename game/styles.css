@@ -1,0 +1,27 @@
+/* Emberfall Tactics — page shell. The game itself is one 1280x720 canvas,
+   letterboxed and scaled to fit any desktop window, ember-dark backdrop. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background:
+    radial-gradient(1100px 520px at 50% -8%, #4a2417 0%, rgba(74,36,23,0) 62%),
+    radial-gradient(900px 600px at 88% 112%, #2b1a33 0%, rgba(43,26,51,0) 60%),
+    #120d12;
+  color: #f3e7d3;
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+}
+#stage {
+  height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 10px;
+}
+canvas#game {
+  width: min(1280px, calc(100vw - 20px), calc((100vh - 20px) * 16 / 9));
+  aspect-ratio: 16 / 9; height: auto; display: block;
+  border-radius: 14px;
+  border: 2px solid #6b4423;
+  box-shadow: 0 24px 70px rgba(0,0,0,.75), 0 0 0 5px #1d1310, 0 0 44px rgba(255,122,40,.18);
+  background: #1a1216; cursor: pointer; outline: none;
+}
+canvas#game:focus-visible { border-color: #ffb45e; }
+#fallback { display: none; }
