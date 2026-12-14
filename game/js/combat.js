@@ -15,7 +15,7 @@ EF.forecast = function (attacker, defender, ability) {
   const pierce = ability && ability.name === 'Piercing Shot';
   let atk = ability ? ability.power + Math.floor(attacker.atk / 3)
                     : attacker.atk + EF.chargeBonus(attacker);
-  atk += EF.relicAtkBonus(attacker);          // Emberheart / Linked Banner
+  atk += EF.relicAtkBonus(attacker, defender); // Emberheart / Linked Banner / Executioner
   if (attacker.rng[1] > 1 && EF.terrainChar(attacker.x, attacker.y) === 'H') atk += 1;
   const def = EF.effDef(defender) + (pierce ? 0 : terr.def) + EF.oathguard(defender)
     + EF.relicDefBonus(defender);             // Aegis Banner
@@ -28,7 +28,7 @@ EF.forecast = function (attacker, defender, ability) {
       EF.inRange(defender, attacker.x, attacker.y, defender.rng[0], defender.rng[1]) &&
       EF.hasLoS(defender.x, defender.y, attacker.x, attacker.y)) {
     const aTerr = EF.terrainAt(attacker.x, attacker.y);
-    counter = { dmg: Math.max(1, defender.atk + EF.relicAtkBonus(defender) -
+    counter = { dmg: Math.max(1, defender.atk + EF.relicAtkBonus(defender, attacker) -
                   EF.effDef(attacker) - aTerr.def - EF.relicDefBonus(attacker)),
                 hit: EF.clamp(defender.hit - aTerr.evade +
                   EF.relicHitBonus(defender), 30, 100) };

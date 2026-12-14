@@ -1,5 +1,5 @@
 /* Emberfall Tactics — maps.js
-   Terrain rules and the six campaign chapters. Maps are 14x9 character grids:
+   Terrain rules and the eight campaign chapters. Maps are 14x9 character grids:
      . plain   F forest   H hill    ~ river    = bridge   R road
      U ruins   V ember vent (hazard)   # wall/cliff   S shrine (heals)
      G gate (seize point)              * ash field
@@ -147,6 +147,47 @@ EF.CHAPTERS = [
            ['acolyte',11,4],['shade',8,1],['shade',8,7],['warden_golem',10,2],
            ['ashen_king',12,4]],
   },
+  {
+    name: 'Chapter 7 · The Ember Court', biome: 'court', objective: 'seize',
+    objectiveText: 'Seize the Ember Court gate', gold: 220,
+    intro: 'The throne is empty, but the court still burns. Riders and pyre archers hold the hall.',
+    grid: [
+      'U...FF..##..U.',
+      '.FF.....##.FF.',
+      '...U....*...U.',
+      '.V....F...V...',
+      '..RRRRRRRRRG..',
+      '.V....F...V...',
+      '...U....*...U.',
+      '.FF.....##.FF.',
+      'U...FF..##..U.',
+    ],
+    deploy: [[1,3],[1,4],[1,5],[2,4],[0,4],[2,6]],
+    foes: [['ash_rider',9,2],['ash_rider',9,6],['pyre_archer',12,1],['pyre_archer',12,7],
+           ['brute',10,4],['acolyte',12,4],['warden_golem',11,3],['shade',8,4],['husk',10,6]],
+    reinforcements: [{ turn: 4, foes: [['ash_rider',13,0],['ash_rider',13,8]] }],
+  },
+  {
+    name: 'Chapter 8 · Pyre of the Matriarch', biome: 'pyre', objective: 'boss',
+    objectiveText: 'Defeat the Cinder Matriarch', gold: 380,
+    intro: 'She sang the border into ash. End the song, wardens — for every lantern still lit.',
+    grid: [
+      'U..V..####..VU',
+      '..FF...##...FF',
+      '.U.....*..F..U',
+      '...V..***..V..',
+      '..RRRR*G*RRR..',
+      '...V..***..V..',
+      '.U..F..*.....U',
+      '..FF...##...FF',
+      'U..V..####..VU',
+    ],
+    deploy: [[1,3],[1,4],[1,5],[2,4],[0,4],[2,6]],
+    foes: [['ash_rider',9,1],['ash_rider',9,7],['pyre_archer',12,2],['pyre_archer',12,6],
+           ['warden_golem',10,4],['acolyte',11,4],['brute',8,3],['brute',8,5],
+           ['cinder_matriarch',12,4]],
+    reinforcements: [{ turn: 5, foes: [['shade',13,0],['shade',13,8],['acolyte',13,4]] }],
+  },
 ];
 /* Biome palettes: [plainA, plainB, accent, water, skyTint] */
 EF.BIOMES = {
@@ -156,4 +197,6 @@ EF.BIOMES = {
   volcano: { a:'#5a4038', b:'#51382f', tree:'#3a2a26', water:'#c94f1e', road:'#9a7a5c', rock:'#6e5546', glow:'#ff6a22' },
   coast:   { a:'#6d8a4a', b:'#628040', tree:'#2f5c33', water:'#2a7fa8', road:'#c2a878', rock:'#96876e', glow:'#ffe08a' },
   throne:  { a:'#4c4258', b:'#443b50', tree:'#2c2438', water:'#7a3a8e', road:'#8a7a96', rock:'#6a5e7a', glow:'#ff5a3c' },
+  court:   { a:'#6e5a44', b:'#63513d', tree:'#4a3428', water:'#8e5a2e', road:'#c8a878', rock:'#7a6a58', glow:'#ffb45e' },
+  pyre:    { a:'#4a2e2e', b:'#422828', tree:'#2e1a1a', water:'#e85a1e', road:'#9a6a58', rock:'#5e4444', glow:'#ff7a2e' },
 };

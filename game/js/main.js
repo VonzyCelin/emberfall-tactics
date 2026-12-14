@@ -274,7 +274,7 @@
   /* ---------------- deterministic screenshot staging ---------------- */
   function stageShot(name) {
     EF.setSeed(424242);
-    G.save.gold = 260; G.save.potions = 4; G.save.tonics = 2; G.save.unlocked = 6;
+    G.save.gold = 260; G.save.potions = 4; G.save.tonics = 2; G.save.unlocked = 8;
     G.save.stars = { 0: 3, 1: 2, 2: 3, 3: 2 };
     G.save.bestTurns = { 0: 6, 1: 8 };
     G.save.relics = ['linked-banner', 'hawkeye', 'swift-boots'];
@@ -290,7 +290,7 @@
       G.save.relics = ['hawkeye', 'swift-boots', 'gold-idol'];
       G.chapter = 3; G.mode = 'campaign';
       EF.openRelicDraft('campaign');
-      G.draftChoices = ['linked-banner', 'frost-sigil', 'emberheart']
+      G.draftChoices = ['executioner-seal', 'storm-banner', 'ironwood-heart']
         .map(EF.relicById);
       return;
     }

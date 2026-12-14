@@ -1,6 +1,6 @@
 // Emberfall Tactics hand-in (Node 22, standard library only): a complete turn-based
 // tactics campaign — initiative turn order, terrain, flanking, status effects, six
-// hero classes with abilities, enemy AI, six chapters, squad/shop progression.
+// hero classes with abilities, enemy AI, eight chapters, squad/shop progression.
 // The game is this directory's game/ folder, plain static files a desktop browser
 // loads offline (game/index.html plus classic scripts, no library, no network).
 // This program copies game/ and screenshots/ from beside this file to /output and

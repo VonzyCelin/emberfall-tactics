@@ -1,6 +1,6 @@
 /* Emberfall Tactics — relics.js
    The relic draft: after every campaign victory (and every third Endless
-   wave) the wardens choose 1 of 3 relics. Nine relics, each one wired into
+   wave) the wardens choose 1 of 3 relics. Twelve relics, each one wired into
    real combat math — forecast damage/hit/crit, counter damage, movement,
    round-start healing, kill gold, lifesteal and on-hit Slow — never a
    cosmetic badge. Owned relics persist in the save file and stack with
@@ -36,6 +36,15 @@ EF.RELICS = [
   { id: 'gold-idol', icon: '🪙', name: 'Gilded Idol', rarity: 'common', color: '#ffb45e',
     blurb: '+50% gold from every foe felled.',
     detail: 'Funds forge upgrades and potions twice as fast.' },
+  { id: 'storm-banner', icon: '🌩', name: 'Storm Banner', rarity: 'rare', color: '#8ad8ff',
+    blurb: '+2 SPD for every warden in the turn order.',
+    detail: 'Wardens act earlier every round — seize tempo before wraiths move.' },
+  { id: 'ironwood-heart', icon: '🌳', name: 'Ironwood Heart', rarity: 'rare', color: '#9ae88a',
+    blurb: '+6 max HP for every warden, healed on claim.',
+    detail: 'A deeper health pool for boss fights and long Endless waves.' },
+  { id: 'executioner-seal', icon: '🪓', name: "Executioner's Seal", rarity: 'epic', color: '#ff8a6a',
+    blurb: '+4 ATK against foes below half HP.',
+    detail: 'Shown live in the forecast — finish wounded wraiths before they counter.' },
 ];
 EF.relicById = id => EF.RELICS.find(r => r.id === id) || null;
 EF.ownedRelics = function () {
@@ -45,9 +54,11 @@ EF.ownedRelics = function () {
 EF.hasRelic = id => !!EF.G.save && (EF.G.save.relics || []).includes(id);
 
 /* ---- live combat modifiers, called from combat.js forecast/resolution ---- */
-EF.relicAtkBonus = function (attacker) {
+EF.relicAtkBonus = function (attacker, defender) {
   if (!attacker || attacker.side !== 'hero') return 0;
   let bonus = EF.hasRelic('emberheart') ? 2 : 0;
+  if (defender && EF.hasRelic('executioner-seal') && defender.hp * 2 < defender.maxhp)
+    bonus += 4;
   if (EF.hasRelic('linked-banner')) {
     const adjacent = EF.G.units.filter(u => u.hp > 0 && u !== attacker &&
       u.side === 'hero' && EF.manhattan(u.x, u.y, attacker.x, attacker.y) === 1).length;
@@ -71,6 +82,8 @@ EF.relicForecastNotes = function (attacker, defender) {
         (EF.hasRelic('emberheart') ? 2 : 0)) notes.push('⚑ Linked Banner');
     if (EF.hasRelic('hawkeye')) notes.push('🎯 Hawkeye +8 HIT');
     if (EF.hasRelic('frost-sigil')) notes.push('❄ Frost Sigil: Slow on hit');
+    if (EF.hasRelic('executioner-seal') && defender.hp * 2 < defender.maxhp)
+      notes.push("🪓 Executioner's Seal +4 ATK");
   }
   if (defender.side === 'hero' && EF.hasRelic('aegis-banner'))
     notes.push('🛡 Aegis Banner +2 DEF');
@@ -78,8 +91,12 @@ EF.relicForecastNotes = function (attacker, defender) {
 };
 /* Swiftwind Boots: applied to freshly built heroes at battle setup. */
 EF.applyRelicsToHeroes = function () {
-  if (!EF.hasRelic('swift-boots')) return;
-  for (const u of EF.heroes()) if (!u.relicBoots) { u.mov += 1; u.relicBoots = true; }
+  for (const u of EF.heroes()) {
+    if (EF.hasRelic('swift-boots') && !u.relicBoots) { u.mov += 1; u.relicBoots = true; }
+    if (EF.hasRelic('ironwood-heart') && !u.relicHeart) {
+      u.maxhp += 6; u.hp += 6; u.relicHeart = true;
+    }
+  }
 };
 /* Dawn Chalice: round-start heal, called from campaign.startRound. */
 EF.relicRoundStart = function () {

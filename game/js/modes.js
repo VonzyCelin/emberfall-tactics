@@ -1,5 +1,5 @@
 /* Emberfall Tactics — modes.js
-   Four ways to play: the six-chapter Campaign, plus three battle modes that
+   Four ways to play: the eight-chapter Campaign, plus three battle modes that
    reuse the campaign maps, roster, relics and AI with their own rules:
      · Daily Seed — one seeded battle per calendar day, same for everyone,
        with two daily mutators and a stored best score.
@@ -13,7 +13,7 @@
 
 EF.MODES = [
   { id: 'campaign', icon: '🗺', name: 'Campaign',
-    blurb: 'Six hand-made chapters: rout, boss, survive, seize, protect.' },
+    blurb: 'Eight hand-made chapters: rout, boss, survive, seize, protect, epilogue.' },
   { id: 'daily', icon: '📅', name: 'Daily Seed',
     blurb: "Today's seeded battle + 2 mutators. Same fight for everyone." },
   { id: 'endless', icon: '♾', name: 'Endless Skirmish',
@@ -63,12 +63,13 @@ EF.modeObjectiveText = function () {
    so daily fights, skirmishes and late Endless waves all escalate alike. */
 const FOE_POOL = [
   ['husk', 10], ['shade', 8], ['spitter', 8], ['acolyte', 5],
-  ['brute', 5], ['warden_golem', 2],
+  ['brute', 5], ['warden_golem', 2], ['ash_rider', 4], ['pyre_archer', 4],
 ];
 EF.rollFoeType = function (power) {
   const pool = FOE_POOL.filter(([type]) =>
     type !== 'warden_golem' || power >= 4).filter(([type]) =>
-    type !== 'brute' || power >= 2);
+    type !== 'brute' || power >= 2).filter(([type]) =>
+    (type !== 'ash_rider' && type !== 'pyre_archer') || power >= 3);
   let total = pool.reduce((s, [, w]) => s + w, 0), roll = EF.rnd() * total;
   for (const [type, w] of pool) { roll -= w; if (roll <= 0) return type; }
   return 'husk';
@@ -158,7 +159,7 @@ EF.nextEndlessWave = function () {
   if (G.wave % 5 === 0) {                          // boss wave
     const tile = EF.spawnTiles(1)[0];
     if (tile) {
-      const boss = EF.makeFoe(G.wave % 10 === 0 ? 'ashen_king' : 'vex',
+      const boss = EF.makeFoe(G.wave % 15 === 0 ? 'cinder_matriarch' : (G.wave % 10 === 0 ? 'ashen_king' : 'vex'),
         tile.x, tile.y, Math.min(5, G.wave / 2));
       G.units.push(boss); G.totalFoes++;
       EF.log('👑 ' + boss.name + ' leads wave ' + G.wave + '!', '#ff8a7a');

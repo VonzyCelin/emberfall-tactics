@@ -203,7 +203,7 @@ EF.ui = (() => {
     c.fillStyle = '#1d1318'; c.fillRect(0, 560, EF.W, 160);
     D.shadowText('EMBERFALL', 640, 150, 96, '#fff3da', 'center', true);
     D.shadowText('T A C T I C S', 640, 222, 54, '#ffb45e', 'center', true);
-    D.text('Six wardens. Six chapters. One ash-choked borderland to take back — tile by tile.',
+    D.text('Six wardens. Eight chapters. One ash-choked borderland to take back — tile by tile.',
       640, 268, 20, '#ffe9c8', 'center');
     D.text('Campaign · Daily Seed · Endless Skirmish · relic drafts · terrain & flanking · exact damage forecasts',
       640, 296, 16, '#e8c8a8', 'center');
@@ -213,8 +213,8 @@ EF.ui = (() => {
     button(760, 392, 210, 50, '⚔ Skirmish', () => EF.setupMode('skirmish'), { size: 18 });
     button(490, 456, 300, 44, '📖  How to play (H)', () => { G.help = true; }, { size: 17 });
     if (G.save.wins || G.save.unlocked > 1)
-      D.text('Chapter ' + Math.min(6, G.save.unlocked) + ' unlocked · ' + G.save.wins +
-        ' victories · ' + EF.ownedRelics().length + '/9 relics · best Endless wave ' +
+      D.text('Chapter ' + Math.min(EF.CHAPTERS.length, G.save.unlocked) + ' unlocked · ' + G.save.wins +
+        ' victories · ' + EF.ownedRelics().length + '/' + EF.RELICS.length + ' relics · best Endless wave ' +
         (G.save.bestEndlessWave || 0) + ' · ' + G.save.gold + ' gold',
         640, 528, 16, '#ffd98a', 'center', true);
     D.text('Mouse + keyboard · saves automatically · M mute', 640, 668, 15, '#9a8a7a', 'center');
@@ -271,7 +271,7 @@ EF.ui = (() => {
     /* relic collection strip: owned relics bend every battle's math */
     const owned = EF.ownedRelics();
     D.panel(40, 552, 760, 32, 'rgba(34,28,16,0.94)');
-    D.text('🏺 RELICS ' + owned.length + '/9:  ' + (owned.length
+    D.text('🏺 RELICS ' + owned.length + '/' + EF.RELICS.length + ':  ' + (owned.length
       ? owned.map(r => r.icon + ' ' + r.name).join('   ')
       : 'win a battle to draft your first relic (choose 1 of 3)'),
       56, 568, 14.5, '#ffe98a', 'left', true);
@@ -425,7 +425,7 @@ EF.ui = (() => {
     });
     const owned = EF.ownedRelics();
     D.panel(70, 544, 1140, 66, 'rgba(24,16,22,0.94)');
-    D.text('YOUR RELICS ' + owned.length + '/9', 96, 566, 15, '#c8a878', 'left', true);
+    D.text('YOUR RELICS ' + owned.length + '/' + EF.RELICS.length + '', 96, 566, 15, '#c8a878', 'left', true);
     D.text(owned.length ? owned.map(r => r.icon + ' ' + r.name).join('    ')
       : 'none yet — this draft is your first', 96, 592, 17, '#ffe98a', 'left', true);
     D.text(G.draftAfter === 'endless'

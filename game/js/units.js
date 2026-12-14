@@ -1,6 +1,6 @@
 /* Emberfall Tactics — units.js
-   Six hero classes (two abilities + a passive each), eight foe types including
-   two bosses, status-effect definitions, shop items and unit construction. */
+   Six hero classes (two abilities + a passive each), eleven foe types including
+   three bosses, status-effect definitions, shop items and unit construction. */
 'use strict';
 /* Ability kinds: damage (single/AoE), heal, buff (shield/haste), debuff.
    radius = AoE diamond radius around the target tile (0 = single target). */
@@ -70,6 +70,10 @@ EF.FOES = {
              bossAbility:{ name:'Bell Toll', power:9, radius:1, range:4, cd:3 } },
   ashen_king:{ name:'The Ashen King', glyph:'♚', color:'#ffb45e', cloak:'#33150f', hp:72, atk:16, def:7, spd:8, mov:5, rng:[1,2], hit:92, crit:16, xp:220, gold:200, boss:true,
              bossAbility:{ name:'Thronefire', power:12, radius:1, range:4, cd:3 } },
+  ash_rider:{ name:'Ash Rider', glyph:'♞', color:'#e8a04c', cloak:'#5e3418', hp:24, atk:12, def:3, spd:12, mov:7, rng:[1,1], hit:90, crit:16, xp:42, gold:20 },
+  pyre_archer:{ name:'Pyre Archer', glyph:'➹', color:'#ff9a5e', cloak:'#6e2a10', hp:20, atk:12, def:2, spd:8, mov:4, rng:[2,4], hit:88, crit:12, xp:44, gold:20 },
+  cinder_matriarch:{ name:'The Cinder Matriarch', glyph:'♛', color:'#ff6a4c', cloak:'#4a1008', hp:84, atk:17, def:6, spd:9, mov:5, rng:[1,3], hit:92, crit:15, xp:300, gold:280, boss:true,
+             bossAbility:{ name:'Pyre Choir', power:13, radius:1, range:4, cd:3 } },
 };
 EF.STATUS = {
   burn:   { icon:'🔥', name:'Burn',   blurb:'4 damage at turn start.' },
@@ -120,6 +124,7 @@ EF.makeNpc = function (npc) {
     abilities:[], passive:'Keep the lantern lit. Pell must survive.',
     cd:[0,0], status:{}, movedTiles:0, px:0, py:0, lunge:0, flash:0, dead:false };
 };
-EF.effSpd = u => u.spd + (u.status.haste ? 3 : 0) - (u.status.slow ? 3 : 0);
+EF.effSpd = u => u.spd + (u.status.haste ? 3 : 0) - (u.status.slow ? 3 : 0)
+  + ((u.side === 'hero' && EF.hasRelic && EF.hasRelic('storm-banner')) ? 2 : 0);
 EF.effDef = u => Math.max(0, u.def - (u.status.sunder ? 3 : 0));
 EF.statusList = u => Object.keys(u.status).filter(k => u.status[k] > 0);
