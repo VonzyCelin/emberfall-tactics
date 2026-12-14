@@ -65,7 +65,8 @@
     EF.refreshRanges(); EF.audio.play('click');
     EF.log(G.current.name + ' steps back. Move undone.');
   };
-  EF.retreat = function () { G.screen = 'campaign'; EF.audio.play('click'); };
+  EF.retreat = function () { G.mode = 'campaign'; G.screen = 'campaign';
+    EF.audio.play('click'); };
 
   function clickTile(x, y) {
     if (!EF.inGrid(x, y)) return;
@@ -259,6 +260,7 @@
     G.buttons = [];
     if (G.screen === 'title') EF.ui.title();
     else if (G.screen === 'campaign') EF.ui.campaign();
+    else if (G.screen === 'relic') EF.ui.relicDraft();
     else if (G.screen === 'victory' || G.screen === 'defeat') EF.ui.endScreen();
     else {
       EF.ui.backdrop(); EF.ui.topBar(); EF.draw.ribbon(); EF.draw.board();
@@ -275,11 +277,63 @@
     G.save.gold = 260; G.save.potions = 4; G.save.tonics = 2; G.save.unlocked = 6;
     G.save.stars = { 0: 3, 1: 2, 2: 3, 3: 2 };
     G.save.bestTurns = { 0: 6, 1: 8 };
+    G.save.relics = ['linked-banner', 'hawkeye', 'swift-boots'];
+    G.save.pendingDrafts = 1;
+    G.save.bestEndlessWave = 7; G.save.bestEndlessScore = 2140;
     const roster = EF.ensureRoster();
     roster.forEach((r, i) => { r.lvl = 3 + (i % 3); r.xp = 40 + i * 9;
       r.weapon = i % 3; r.armor = (i + 1) % 3; });
     if (name === 'campaign') { G.chapter = 3; G.shopTarget = 1;
       G.shopMsg = 'Bought Forge Weapon +1 for Sera.'; G.screen = 'campaign'; return; }
+    if (name === 'relic') {
+      /* the 1-of-3 draft between chapters, three relics already owned */
+      G.save.relics = ['hawkeye', 'swift-boots', 'gold-idol'];
+      G.chapter = 3; G.mode = 'campaign';
+      EF.openRelicDraft('campaign');
+      G.draftChoices = ['linked-banner', 'frost-sigil', 'emberheart']
+        .map(EF.relicById);
+      return;
+    }
+    if (name === 'endless') {
+      /* Endless wave 5: boss-led reinforcement wave, relics live */
+      EF.setupMode('endless');
+      G.chapter = 5;                       // Throne of Ash map/biome
+      G.wave = 5; G.turn = 6; G.kills = 14; G.modeScore = 1850;
+      G.waveReinforced = true;
+      const bossTile = { x: 9, y: 4 };
+      if (!EF.unitAt(bossTile.x, bossTile.y)) {
+        G.units.push(EF.makeFoe('vex', bossTile.x, bossTile.y, 4));
+        G.totalFoes++;
+      }
+      EF.spawnModeFoes(2, 4);              // the mid-wave reinforcements
+      G.totalFoes = G.kills + EF.foes().length;
+      const heroes = EF.heroes(), foes = EF.foes();
+      const hSpots = [[6,3],[4,2],[6,4],[4,6],[6,5],[2,4]];
+      heroes.forEach((u, i) => { u.x = hSpots[i][0]; u.y = hSpots[i][1]; });
+      const fSpots = [[8,3],[10,2],[8,6],[11,5],[10,7],[12,3],[11,1],[12,6]];
+      let fi = 0;
+      foes.forEach(u => {
+        if (u.boss) { u.x = 9; u.y = 4; u.hp = 31; return; }
+        if (fi < fSpots.length) { u.x = fSpots[fi][0]; u.y = fSpots[fi][1]; fi++; }
+      });
+      heroes[0].hp = 24; heroes[2].hp = 19; heroes[4].hp = 21;
+      heroes[0].status.shield = 8; heroes[4].status.haste = 2;
+      G.log = [];
+      EF.log('Wave 4 cleared! +70g, wardens mend 25%. Wave 5 approaches…', '#8ae8b0');
+      EF.log('👑 Sister Vex leads wave 5!', '#ff8a7a');
+      EF.log('Reinforcements pour in from the dark! (2 more wraiths)', '#ff9a8a');
+      EF.log('Wren snipes Sister Vex — 🎯 Hawkeye Lens bends the forecast.', '#ffd98a');
+      G.current = heroes[2]; G.inspect = heroes[2]; G.phase = 'move';
+      G.queue = EF.buildQueue().filter(u => u !== heroes[2]);
+      G.cursor = { x: 9, y: 4 }; G.hover = { x: 9, y: 4 };
+      G.movedFrom = null;
+      EF.refreshRanges();
+      const vex = foes.find(u => u.boss);
+      G.pending = { unit: heroes[2], target: vex, ability: null, tx: 9, ty: 4,
+        forecast: EF.forecast(heroes[2], vex, null) };
+      G.screen = 'battle';
+      return;
+    }
     if (name === 'victory') {
       EF.setupChapter(5, false);
       G.turn = 7; G.kills = 9;

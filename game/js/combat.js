@@ -15,18 +15,23 @@ EF.forecast = function (attacker, defender, ability) {
   const pierce = ability && ability.name === 'Piercing Shot';
   let atk = ability ? ability.power + Math.floor(attacker.atk / 3)
                     : attacker.atk + EF.chargeBonus(attacker);
+  atk += EF.relicAtkBonus(attacker);          // Emberheart / Linked Banner
   if (attacker.rng[1] > 1 && EF.terrainChar(attacker.x, attacker.y) === 'H') atk += 1;
-  const def = EF.effDef(defender) + (pierce ? 0 : terr.def) + EF.oathguard(defender);
+  const def = EF.effDef(defender) + (pierce ? 0 : terr.def) + EF.oathguard(defender)
+    + EF.relicDefBonus(defender);             // Aegis Banner
   const dmg = Math.max(1, atk - def + flank.dmg);
-  const hit = EF.clamp(attacker.hit - terr.evade + flank.hit, 30, 100);
-  const crit = attacker.crit + (flank.pincer ? 10 : 0);
+  const hit = EF.clamp(attacker.hit - terr.evade + flank.hit +
+    EF.relicHitBonus(attacker), 30, 100);     // Hawkeye Lens
+  const crit = attacker.crit + (flank.pincer ? 10 : 0) + EF.relicCritBonus(attacker);
   let counter = null;
   if (!ability && defender.hp > dmg && defender.atk > 0 &&
       EF.inRange(defender, attacker.x, attacker.y, defender.rng[0], defender.rng[1]) &&
       EF.hasLoS(defender.x, defender.y, attacker.x, attacker.y)) {
     const aTerr = EF.terrainAt(attacker.x, attacker.y);
-    counter = { dmg: Math.max(1, defender.atk - EF.effDef(attacker) - aTerr.def),
-                hit: EF.clamp(defender.hit - aTerr.evade, 30, 100) };
+    counter = { dmg: Math.max(1, defender.atk + EF.relicAtkBonus(defender) -
+                  EF.effDef(attacker) - aTerr.def - EF.relicDefBonus(attacker)),
+                hit: EF.clamp(defender.hit - aTerr.evade +
+                  EF.relicHitBonus(defender), 30, 100) };
   }
   return { dmg, hit, crit, counter, flank, terrName: terr.name,
            lethal: dmg >= defender.hp + (defender.status.shield || 0) };
@@ -55,9 +60,13 @@ EF.onDeath = function (unit, killer) {
   EF.audio.play(unit.side === 'hero' ? 'heroDown' : 'foeDown');
   if (unit.side === 'foe') {
     EF.G.kills++;
-    const gold = Math.round(unit.goldValue * EF.difficulty().gold);
+    const gold = Math.round(unit.goldValue * EF.difficulty().gold *
+      EF.relicGoldMultiplier());              // Gilded Idol
     EF.G.goldEarned += gold; EF.G.save.gold += gold;
-    if (killer && killer.side === 'hero') EF.gainXp(killer, unit.xpValue);
+    if (killer && killer.side === 'hero') {
+      EF.gainXp(killer, unit.xpValue);
+      EF.relicOnKill(killer);                 // Vampire Fang lifesteal
+    }
   }
   if (unit.side === 'npc') EF.G.npcAlive = false;
   EF.G.queue = EF.G.queue.filter(u => u !== unit);
@@ -114,6 +123,8 @@ EF.resolveAttack = function (attacker, defender) {
       (crit ? ' CRITICAL!' : '') + (f.flank.pincer ? ' (pincer flank)' : '') + '.',
       crit ? '#ffe98a' : undefined);
     EF.applyDamage(defender, dmg, attacker, crit ? 'CRIT ' : '');
+    if (defender.hp > 0 && attacker.side === 'hero' && EF.hasRelic('frost-sigil'))
+      EF.applyStatus(defender, 'slow', attacker);   // Frost Sigil on-hit Slow
     EF.gainXpSafe(attacker, defender.hp <= 0 ? 0 : 14);
   }
   if (f.counter && defender.hp > 0 && attacker.hp > 0) {

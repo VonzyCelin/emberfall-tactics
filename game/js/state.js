@@ -40,7 +40,8 @@ const EF = (() => {
   ];
 
   /* The whole game state. Screens: title | campaign | deploy | battle |
-     victory | defeat. Battle phases live in G.phase. */
+     victory | defeat | relic (the 1-of-3 relic draft). Modes (G.mode):
+     campaign | daily | endless | skirmish. Battle phases live in G.phase. */
   const G = {
     screen: 'title', phase: 'idle', time: 0, muted: false, help: false,
     chapter: 0, turn: 1, units: [], queue: [], current: null, inspect: null,
@@ -52,6 +53,9 @@ const EF = (() => {
     kills: 0, totalFoes: 0, goldEarned: 0, xpEarned: {}, levelUps: [],
     surviveLeft: 0, seized: false, npcAlive: true, result: null,
     shot: null, tutorialStep: 0, deployPick: null, shopMsg: '',
+    mode: 'campaign', wave: 1, modeScore: 0, mutators: [],
+    dailySeedValue: 0, waveReinforced: false,
+    draftChoices: [], draftAfter: 'campaign',
     save: null,
   };
 
@@ -59,6 +63,8 @@ const EF = (() => {
     return {
       unlocked: 1, stars: {}, bestTurns: {}, gold: 140, potions: 3, tonics: 1,
       difficulty: 1, permadeath: false, roster: null, muted: false, wins: 0,
+      relics: [], pendingDrafts: 0, bestEndlessWave: 0, bestEndlessScore: 0,
+      dailyBest: {},
     };
   }
   function loadSave() {

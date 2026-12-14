@@ -11,6 +11,7 @@ EF.ensureRoster = function () {
 };
 EF.setupChapter = function (idx, deployOnly) {
   const G = EF.G, ch = EF.CHAPTERS[idx];
+  G.mode = 'campaign'; G.wave = 1; G.modeScore = 0; G.mutators = [];
   G.chapter = idx; G.turn = 1; G.kills = 0; G.goldEarned = 0;
   G.xpEarned = {}; G.levelUps = []; G.log = []; G.floats = []; G.particles = [];
   G.projectiles = []; G.pending = null; G.result = null; G.seized = false;
@@ -22,6 +23,7 @@ EF.setupChapter = function (idx, deployOnly) {
   if (ch.npc) G.units.push(EF.makeNpc(ch.npc));
   G.totalFoes = ch.foes.length +
     (ch.reinforcements || []).reduce((s, r) => s + r.foes.length, 0);
+  EF.applyRelicsToHeroes();                   // Swiftwind Boots +1 MOV
   G.inspect = G.units[0]; G.current = null; G.queue = [];
   G.screen = deployOnly ? 'deploy' : 'battle';
   EF.log(ch.name + ' — ' + ch.objectiveText + '.', '#ffd98a');
@@ -37,7 +39,9 @@ EF.buildQueue = function () {
 };
 EF.startRound = function () {
   const G = EF.G, ch = EF.CHAPTERS[G.chapter];
-  if (ch.reinforcements) for (const r of ch.reinforcements) {
+  EF.relicRoundStart();                       // Dawn Chalice heal
+  EF.modeRoundStart();                        // Endless mid-wave reinforcements
+  if (G.mode === 'campaign' && ch.reinforcements) for (const r of ch.reinforcements) {
     if (r.turn === G.turn && !r.spawned) {
       r.spawned = true;
       for (const [type, x, y] of r.foes)
@@ -93,9 +97,26 @@ EF.endActivation = function () {
       EF.terrainChar(G.current.x, G.current.y) === 'G') G.seized = true;
   G.phase = 'pause'; G.aiTimer = 0.32;
 };
+/* Shared end-of-battle bookkeeping for campaign and mode battles:
+   sync levels/XP back to the roster, apply permadeath (or casual revival),
+   never soft-lock an all-fallen roster, and persist the save. */
+EF.finishBattleBookkeeping = function (win) {
+  const G = EF.G;
+  for (const u of G.units.filter(u => u.side === 'hero')) {
+    if (!u.entryRef) continue;
+    u.entryRef.lvl = u.lvl; u.entryRef.xp = u.xp;
+    if (u.hp <= 0 && G.save.permadeath) u.entryRef.alive = false;
+  }
+  if (EF.ensureRoster().every(r => r.alive === false)) {
+    G.save.roster = null; EF.ensureRoster();
+    EF.log('A new band of wardens takes up the oath.');
+  }
+  EF.storeSave();
+};
 EF.checkEnd = function () {
   const G = EF.G;
   if (G.screen !== 'battle' || G.result) return !!G.result;
+  if (EF.modeCheckEnd()) return true;         // Daily / Endless / Skirmish rules
   const ch = EF.CHAPTERS[G.chapter];
   const bossAlive = EF.foes().some(u => u.boss);
   let win = false, lose = false, why = '';
@@ -120,19 +141,10 @@ EF.checkEnd = function () {
     if (!G.save.bestTurns[G.chapter] || G.turn < G.save.bestTurns[G.chapter])
       G.save.bestTurns[G.chapter] = G.turn;
     G.save.wins++;
+    EF.earnRelicDraft('campaign victory');    // choose 1 of 3 relics at camp
     EF.audio.play('victory');
   } else EF.audio.play('defeat');
-  /* Roster bookkeeping: permadeath or casual revival, levels already synced. */
-  for (const u of G.units.filter(u => u.side === 'hero')) {
-    if (!u.entryRef) continue;
-    u.entryRef.lvl = u.lvl; u.entryRef.xp = u.xp;
-    if (u.hp <= 0 && G.save.permadeath) u.entryRef.alive = false;
-  }
-  if (EF.ensureRoster().every(r => r.alive === false)) {   // never soft-lock
-    EF.G.save.roster = null; EF.ensureRoster();
-    EF.log('A new band of wardens takes up the oath.');
-  }
-  EF.storeSave();
+  EF.finishBattleBookkeeping(win);
   return true;
 };
 /* Shop: buy for the inspected/selected roster entry. Returns a message. */
